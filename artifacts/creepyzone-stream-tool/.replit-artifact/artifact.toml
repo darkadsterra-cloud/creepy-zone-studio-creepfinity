@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "CreepyZone Stream Tool"
+version = "1.0.0"
+id = "artifacts/creepyzone-stream-tool"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19662
+
+[services.development]
+run = "pnpm --filter @workspace/creepyzone-stream-tool run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/creepyzone-stream-tool", "run", "build" ]
+publicDir = "artifacts/creepyzone-stream-tool/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19662"
+BASE_PATH = "/"
