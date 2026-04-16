@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies. The primary user-facing app is CreepyZone Stream Tool, a React/Vite web app for configuring horror-themed live stream overlays and automation.
+pnpm workspace monorepo using TypeScript. Each package manages its own dependencies. The primary user-facing app is Creepfinity, a React/Vite web app for configuring horror-themed live stream overlays and automation.
 
 ## Stack
 
@@ -24,12 +24,13 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
-## CreepyZone Stream Tool
+## Creepfinity
 
 - **Artifact**: `artifacts/creepyzone-stream-tool`
 - **Preview path**: `/`
-- **Purpose**: Dark CreepyZone-themed control room for live stream overlay templates, setup, actions/events, sound alerts, chat commands, points, song requests, and text-to-speech.
+- **Purpose**: Dark horror-themed control room for live stream overlay templates, setup, actions/events, sound alerts, chat commands, points, song requests, text-to-speech, and a protected admin panel.
 - **Persistence**: Frontend-only localStorage profile for settings, templates, actions, users, event history, and song queue.
 - **Overlay browser-source links**: `/overlay/<template-id>` renders a standalone transparent overlay view for copied OBS-style URLs.
+- **Admin panel**: `/admin` uses a localStorage login gate with the owner credentials requested by the user.
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.

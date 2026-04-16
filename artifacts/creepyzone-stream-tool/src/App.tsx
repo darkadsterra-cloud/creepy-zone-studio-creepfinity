@@ -109,7 +109,7 @@ type SongRequest = {
 };
 
 const defaultSettings: SettingsState = {
-  tiktokName: "creepyzone_live",
+  tiktokName: "creepfinity_live",
   streamKey: "CZ-OVERLAY-ROOM",
   pointsName: "Souls",
   pointsPerMinute: 12,
@@ -130,7 +130,7 @@ const defaultTemplates: Template[] = [
   { id: "gift-cannon", name: "Gift Cannon", family: "Gift Overlay", description: "Gift icons shoot across the scene with impact sparks.", trigger: "Gift", status: "Ready", accent: "#b200ff", speed: 8, intensity: 9, text: "Gift Blast" },
   { id: "like-fountain", name: "Like Fountain", family: "Like Overlay", description: "Floating hearts rise from the bottom of the stream.", trigger: "Like", status: "Live", accent: "#ff3366", speed: 7, intensity: 6, text: "Likes Rising" },
   { id: "fading-snow", name: "Fading Snow", family: "Ambient", description: "A dark winter particle layer for chilling stream moments.", trigger: "Timer", status: "Ready", accent: "#d8f3ff", speed: 3, intensity: 5, text: "Silent Snow" },
-  { id: "social-rotator", name: "Social Media Rotator", family: "Promotion", description: "Rotates TikTok, YouTube and Discord follow prompts.", trigger: "Timer", status: "Ready", accent: "#ffffff", speed: 5, intensity: 4, text: "Follow CreepyZone" },
+  { id: "social-rotator", name: "Social Media Rotator", family: "Promotion", description: "Rotates TikTok, YouTube and Discord follow prompts.", trigger: "Timer", status: "Ready", accent: "#ffffff", speed: 5, intensity: 4, text: "Follow Creepfinity" },
   { id: "gift-feed", name: "Gift Feed", family: "Feed", description: "Compact scrolling feed of the latest gifts and senders.", trigger: "Gift", status: "Live", accent: "#00d1ff", speed: 6, intensity: 5, text: "Latest Gifts" },
   { id: "points-animation", name: "Points Animation", family: "Points", description: "Point amounts float beside active viewers.", trigger: "Points", status: "Ready", accent: "#ffcc00", speed: 6, intensity: 6, text: "Souls Added" },
   { id: "user-info", name: "User Info Screen", family: "Command", description: "Shows profile, level and balance for a viewer.", trigger: "Chat Command", status: "Ready", accent: "#25f4ee", speed: 4, intensity: 5, text: "User Profile" },
@@ -264,6 +264,7 @@ function Sidebar() {
     { href: "/song", icon: Headphones, label: "Song" },
     { href: "/tts", icon: Mic, label: "TTS" },
     { href: "/templates", icon: Layers, label: "Templates" },
+    { href: "/admin", icon: Shield, label: "Admin" },
   ];
 
   return (
@@ -273,7 +274,7 @@ function Sidebar() {
           <Ghost className="h-6 w-6 text-red-400" />
         </div>
         <div>
-          <p className="font-display text-lg font-black uppercase tracking-[0.15em] text-white">CreepyZone</p>
+          <p className="font-display text-lg font-black uppercase tracking-[0.15em] text-white">Creepfinity</p>
           <p className="text-[10px] uppercase tracking-[0.35em] text-red-500">Stream Tool</p>
         </div>
       </div>
@@ -309,17 +310,17 @@ function Sidebar() {
   );
 }
 
-function TopBar({ settings, resetDemo }: { settings: SettingsState; resetDemo: () => void }) {
+function TopBar({ resetDemo }: { settings: SettingsState; resetDemo: () => void }) {
   return (
     <header className="flex h-16 items-center justify-between border-b border-red-950/60 bg-zinc-950/70 px-5 backdrop-blur-xl">
       <div className="flex items-center gap-3 text-xs uppercase tracking-[0.25em] text-zinc-500">
         <Radio className="h-4 w-4 text-red-500" />
-        <span>{settings.tiktokName}</span>
+        <span>Creepfinity Live</span>
         <span className="rounded border border-red-900/70 px-2 py-1 text-red-400">Simulator</span>
       </div>
       <div className="flex items-center gap-2">
         <Button variant="ghost" onClick={resetDemo}><RefreshCw className="h-4 w-4" /> Reset demo</Button>
-        <div className="grid h-9 w-9 place-items-center rounded-full border border-zinc-800 bg-zinc-900"><User className="h-4 w-4 text-zinc-400" /></div>
+        <Link href="/admin" className="grid h-9 w-9 place-items-center rounded-full border border-zinc-800 bg-zinc-900"><User className="h-4 w-4 text-zinc-400" /></Link>
       </div>
     </header>
   );
@@ -371,7 +372,7 @@ function Dashboard({ templates, events, viewers, settings, simulate, selected, s
           <Panel title="Templates"><Metric icon={Layers} label="Live widgets" value={String(liveTemplates)} tone="violet" /></Panel>
           <Panel title="Points"><Metric icon={Trophy} label={`Total ${settings.pointsName}`} value={totalPoints.toLocaleString()} tone="gold" /></Panel>
         </div>
-        <Panel title="Live overlay preview" subtitle="Select any template and test a stream event.">
+        <Panel title="Live overlay preview" subtitle="Select any template and test a stream event." className="dashboard-preview-panel">
           <OverlayVisual template={activeTemplate} burst={events.length} />
         </Panel>
       </div>
@@ -527,11 +528,11 @@ function PointsPage({ viewers, events, settings }: AppStateProps) {
 function SongPage({ songs, setSongs, simulate }: AppStateProps) {
   const [title, setTitle] = useState("Dark request");
   const add = () => setSongs([...songs, { title, artist: "Viewer Track", requestedBy: "Test User", cost: 50, status: "Queued" }]);
-  return <main className="page-wrap"><PageTitle title="Spotify Song Requests" eyebrow="Song / Requests" /><div className="grid gap-5 xl:grid-cols-[1fr_380px]"><Panel title="Queue"><table className="cz-table"><thead><tr><th>Track</th><th>Artist</th><th>User</th><th>Cost</th><th>Status</th></tr></thead><tbody>{songs.map((song, index) => <tr key={`${song.title}-${index}`}><td>{song.title}</td><td>{song.artist}</td><td>{song.requestedBy}</td><td>{song.cost}</td><td>{song.status}</td></tr>)}</tbody></table></Panel><Panel title="Request settings"><div className="grid gap-3"><TextInput value={title} onChange={(event) => setTitle(event.target.value)} /><Button onClick={add}>Add to queue</Button><Button variant="steel" onClick={() => simulate("Song")}>Simulate song command</Button></div></Panel></div></main>;
+  return <main className="page-wrap"><PageTitle title="Spotify Song Requests" eyebrow="Song / Requests" /><div className="grid gap-5 xl:grid-cols-[1fr_380px]"><Panel title="Queue"><div className="table-scroll"><table className="cz-table"><thead><tr><th>Track</th><th>Artist</th><th>User</th><th>Cost</th><th>Status</th></tr></thead><tbody>{songs.map((song, index) => <tr key={`${song.title}-${index}`}><td>{song.title}</td><td>{song.artist}</td><td>{song.requestedBy}</td><td>{song.cost}</td><td>{song.status}</td></tr>)}</tbody></table></div></Panel><Panel title="Request settings"><div className="grid gap-3"><TextInput value={title} onChange={(event) => setTitle(event.target.value)} /><Button onClick={add}>Add to queue</Button><Button variant="steel" onClick={() => simulate("Song")}>Simulate song command</Button></div></Panel></div></main>;
 }
 
 function TtsPage({ settings, setSettings, simulate }: AppStateProps) {
-  const [phrase, setPhrase] = useState("Welcome to CreepyZone live room");
+  const [phrase, setPhrase] = useState("Welcome to Creepfinity live room");
   const speak = () => {
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -546,8 +547,68 @@ function TemplatesPage({ templates, setTemplates, setSelected }: AppStateProps) 
   return <main className="page-wrap"><PageTitle title="Template Library" eyebrow="Templates / Built in" /><Panel title="Ready-made overlay packs" subtitle="All templates are built in and editable from the overlay gallery."><div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">{templates.map((template) => <div key={template.id} className="library-card"><div><span style={{ background: template.accent }} /><h3>{template.name}</h3><p>{template.description}</p></div><div className="flex gap-2"><Button variant="steel" onClick={() => setSelected(template.id)}>Use</Button><Button variant="ghost" onClick={() => setTemplates(templates.map((item) => item.id === template.id ? { ...item, status: item.status === "Live" ? "Ready" : "Live" } : item))}>{template.status}</Button></div></div>)}</div></Panel></main>;
 }
 
+function AdminPage({ adminAuthed, setAdminAuthed, settings, templates, events, viewers, actions, songs, resetDemo }: AppStateProps & { adminAuthed: boolean; setAdminAuthed: (next: boolean) => void; resetDemo: () => void }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const login = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (email.trim().toLowerCase() === "darkadsterra@gmail.com" && password === "jumanji789") {
+      setAdminAuthed(true);
+      setError("");
+      return;
+    }
+    setError("Wrong admin email or password.");
+  };
+
+  if (!adminAuthed) {
+    return (
+      <main className="page-wrap">
+        <PageTitle title="Admin Login" eyebrow="Admin / Protected" />
+        <div className="admin-login-wrap">
+          <Panel title="Enter Creepfinity admin panel" subtitle="Use the owner email and password to unlock controls.">
+            <form className="grid gap-4" onSubmit={login}>
+              <Field label="Admin email"><TextInput type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="darkadsterra@gmail.com" autoComplete="username" /></Field>
+              <Field label="Password"><TextInput type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter password" autoComplete="current-password" /></Field>
+              {error ? <p className="admin-error">{error}</p> : null}
+              <Button type="submit"><Shield className="h-4 w-4" /> Enter admin panel</Button>
+            </form>
+          </Panel>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="page-wrap">
+      <PageTitle title="Admin Panel" eyebrow="Admin / Creepfinity">
+        <Button variant="ghost" onClick={() => setAdminAuthed(false)}>Logout</Button>
+      </PageTitle>
+      <div className="grid gap-5 xl:grid-cols-3">
+        <Panel title="Profile"><Metric icon={Radio} label="Account" value={settings.tiktokName} tone="red" /></Panel>
+        <Panel title="Templates"><Metric icon={Layers} label="Total overlays" value={String(templates.length)} tone="violet" /></Panel>
+        <Panel title="Audience"><Metric icon={Trophy} label="Tracked users" value={String(viewers.length)} tone="gold" /></Panel>
+      </div>
+      <div className="mt-5 grid gap-5 xl:grid-cols-2">
+        <Panel title="System controls" subtitle="Local browser profile controls for this stream room.">
+          <div className="grid gap-3">
+            <div className="feature-row"><Database className="h-4 w-4 text-red-400" /> Events stored: {events.length}</div>
+            <div className="feature-row"><Zap className="h-4 w-4 text-red-400" /> Active rules: {actions.filter((action) => action.enabled).length}</div>
+            <div className="feature-row"><Music className="h-4 w-4 text-red-400" /> Song queue: {songs.length}</div>
+            <Button variant="danger" onClick={resetDemo}><RefreshCw className="h-4 w-4" /> Reset demo data</Button>
+          </div>
+        </Panel>
+        <Panel title="Latest activity" subtitle="Admin view of the most recent stream events.">
+          <EventTable events={events.slice(0, 6)} />
+        </Panel>
+      </div>
+    </main>
+  );
+}
+
 function EventTable({ events }: { events: EventLog[] }) {
-  return <table className="cz-table"><thead><tr><th>Time</th><th>Streamer</th><th>Action</th><th>Description</th><th>Points</th></tr></thead><tbody>{events.map((event) => <tr key={event.id}><td>{event.at}</td><td>{event.user}</td><td>{event.type}</td><td>{event.detail}</td><td>{event.points > 0 ? `+${event.points}` : event.points}</td></tr>)}</tbody></table>;
+  return <div className="table-scroll"><table className="cz-table"><thead><tr><th>Time</th><th>Streamer</th><th>Action</th><th>Description</th><th>Points</th></tr></thead><tbody>{events.map((event) => <tr key={event.id}><td>{event.at}</td><td>{event.user}</td><td>{event.type}</td><td>{event.detail}</td><td>{event.points > 0 ? `+${event.points}` : event.points}</td></tr>)}</tbody></table></div>;
 }
 
 function ViewerTable({ viewers }: { viewers: Viewer[] }) {
@@ -574,7 +635,7 @@ type AppStateProps = {
 };
 
 function NotFoundPage() {
-  return <main className="page-wrap"><PageTitle title="Signal Lost" eyebrow="404" /><Panel title="No module found"><p className="text-zinc-500">This CreepyZone module does not exist yet.</p></Panel></main>;
+  return <main className="page-wrap"><PageTitle title="Signal Lost" eyebrow="404" /><Panel title="No module found"><p className="text-zinc-500">This Creepfinity module does not exist yet.</p></Panel></main>;
 }
 
 function OverlayOnly({ templates, events }: { templates: Template[]; events: EventLog[] }) {
@@ -602,9 +663,10 @@ function AppRouter() {
   const [actions, setActions] = useLocalStorage("cz.actions", defaultActions);
   const [songs, setSongs] = useLocalStorage("cz.songs", defaultSongs);
   const [selected, setSelected] = useLocalStorage("cz.selected", "coin-jar");
+  const [adminAuthed, setAdminAuthed] = useLocalStorage("cz.admin.auth", false);
 
   useEffect(() => {
-    document.title = "CreepyZone Stream Tool";
+    document.title = "Creepfinity";
   }, []);
 
   const simulate = (type: string) => {
@@ -625,6 +687,7 @@ function AppRouter() {
     localStorage.removeItem("cz.actions");
     localStorage.removeItem("cz.songs");
     localStorage.removeItem("cz.selected");
+    localStorage.removeItem("cz.admin.auth");
     window.location.reload();
   };
 
@@ -651,6 +714,7 @@ function AppRouter() {
             <Route path="/song" component={() => <SongPage {...state} />} />
             <Route path="/tts" component={() => <TtsPage {...state} />} />
             <Route path="/templates" component={() => <TemplatesPage {...state} />} />
+            <Route path="/admin" component={() => <AdminPage {...state} adminAuthed={adminAuthed} setAdminAuthed={setAdminAuthed} resetDemo={resetDemo} />} />
             <Route component={NotFoundPage} />
           </Switch>
         </div>

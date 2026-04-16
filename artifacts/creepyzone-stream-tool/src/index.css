@@ -117,6 +117,8 @@ select {
 }
 
 .cz-panel {
+  min-width: 0;
+  overflow: hidden;
   border: 1px solid rgba(130, 0, 20, 0.55);
   border-radius: 18px;
   background:
@@ -249,6 +251,15 @@ select {
 .metric-red { color: #ff1733; }
 .metric-violet { color: #b66cff; }
 .metric-gold { color: #ffd166; }
+
+.dashboard-preview-panel {
+  align-self: start;
+}
+
+.dashboard-preview-panel .overlay-stage {
+  height: 230px;
+  min-height: 230px;
+}
 
 .feature-row,
 .command-row,
@@ -543,11 +554,32 @@ select {
 }
 
 .cz-table {
+  min-width: 680px;
   width: 100%;
   border-collapse: collapse;
   overflow: hidden;
   border-radius: 12px;
   font-size: 13px;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+.admin-login-wrap {
+  width: min(520px, 100%);
+}
+
+.admin-error {
+  border: 1px solid rgba(255, 0, 30, 0.38);
+  border-radius: 10px;
+  background: rgba(120, 0, 18, 0.2);
+  color: #fecdd3;
+  padding: 0.8rem 0.9rem;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .cz-table th,
