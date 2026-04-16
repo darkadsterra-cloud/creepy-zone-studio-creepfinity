@@ -30,9 +30,11 @@ import {
   Search,
   Settings,
   Shield,
+  ShoppingBag,
   SlidersHorizontal,
   Sparkles,
   Star,
+  Target,
   Timer,
   Trophy,
   User,
@@ -108,6 +110,33 @@ type SongRequest = {
   status: "Queued" | "Playing" | "Skipped";
 };
 
+type CommandItem = {
+  id: number;
+  command: string;
+  response: string;
+  cost: number;
+  modOnly: boolean;
+  enabled: boolean;
+};
+
+type Goal = {
+  id: number;
+  name: string;
+  type: string;
+  current: number;
+  target: number;
+  reward: string;
+  enabled: boolean;
+};
+
+type Reward = {
+  id: number;
+  name: string;
+  cost: number;
+  action: string;
+  enabled: boolean;
+};
+
 const defaultSettings: SettingsState = {
   tiktokName: "creepfinity_live",
   streamKey: "CZ-OVERLAY-ROOM",
@@ -168,6 +197,32 @@ const defaultSongs: SongRequest[] = [
   { title: "Hello", artist: "Pop Smoke", requestedBy: "RedStatic", cost: 50, status: "Queued" },
   { title: "Stay", artist: "The Kid Laroi", requestedBy: "CryptByte", cost: 50, status: "Queued" },
 ];
+
+const defaultCommands: CommandItem[] = [
+  { id: 1, command: "!help", response: "Shows all available Creepfinity commands.", cost: 0, modOnly: false, enabled: true },
+  { id: 2, command: "!points", response: "Displays viewer soul balance.", cost: 0, modOnly: false, enabled: true },
+  { id: 3, command: "!send", response: "Transfers souls to another viewer.", cost: 10, modOnly: false, enabled: true },
+  { id: 4, command: "!spin", response: "Spins the Wheel of Fortune overlay.", cost: 25, modOnly: false, enabled: true },
+  { id: 5, command: "!song", response: "Adds a song request to the queue.", cost: 50, modOnly: false, enabled: true },
+  { id: 6, command: "!rank", response: "Shows the live ranking widget.", cost: 0, modOnly: false, enabled: true },
+  { id: 7, command: "!profile", response: "Shows viewer info screen.", cost: 0, modOnly: false, enabled: true },
+];
+
+const defaultGoals: Goal[] = [
+  { id: 1, name: "Rose Ritual", type: "Gifts", current: 72, target: 100, reward: "Trigger Gift Cannon", enabled: true },
+  { id: 2, name: "Like Portal", type: "Likes", current: 2800, target: 5000, reward: "Run Like Fountain", enabled: true },
+  { id: 3, name: "Soul Bank", type: "Points", current: 161401, target: 200000, reward: "Drop bonus points", enabled: true },
+  { id: 4, name: "Follower Séance", type: "Follows", current: 41, target: 75, reward: "Play Dark Bell", enabled: false },
+];
+
+const defaultRewards: Reward[] = [
+  { id: 1, name: "Trigger Scare", cost: 150, action: "Play Creepy Whisper and flash overlay", enabled: true },
+  { id: 2, name: "Spin Fate", cost: 250, action: "Open Wheel of Fortune", enabled: true },
+  { id: 3, name: "Drop Souls", cost: 300, action: "Start Points Drop mini game", enabled: true },
+  { id: 4, name: "Song Skip Vote", cost: 500, action: "Mark current song for skip vote", enabled: false },
+];
+
+const eventTypes = ["Gift", "Like", "Share", "Follow", "Subscribe", "Command", "Song", "TTS", "Sound", "Points", "Timer", "Manual"];
 
 function useLocalStorage<T>(key: string, fallback: T) {
   const [value, setValue] = useState<T>(() => {
@@ -255,6 +310,7 @@ function Sidebar() {
   const [location] = useLocation();
   const items = [
     { href: "/", icon: Gauge, label: "Start" },
+    { href: "/studio", icon: SlidersHorizontal, label: "Studio" },
     { href: "/setup", icon: Settings, label: "Setup" },
     { href: "/overlays", icon: Layout, label: "Overlays" },
     { href: "/actions", icon: Zap, label: "Actions" },
@@ -263,6 +319,8 @@ function Sidebar() {
     { href: "/points", icon: Trophy, label: "Points" },
     { href: "/song", icon: Headphones, label: "Song" },
     { href: "/tts", icon: Mic, label: "TTS" },
+    { href: "/goals", icon: Target, label: "Goals" },
+    { href: "/store", icon: ShoppingBag, label: "Store" },
     { href: "/templates", icon: Layers, label: "Templates" },
     { href: "/admin", icon: Shield, label: "Admin" },
   ];
@@ -379,7 +437,7 @@ function Dashboard({ templates, events, viewers, settings, simulate, selected, s
       <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_420px]">
         <Panel title="Latest and greatest" subtitle="Fast access to the core stream automation areas.">
           <div className="grid gap-3 md:grid-cols-2">
-            {["Setup TikTok simulator", "Customize overlay URLs", "Create actions and timers", "Enable TTS and sound alerts", "Manage points economy", "Review song requests"].map((item) => <div key={item} className="feature-row"><Check className="h-4 w-4 text-red-400" />{item}</div>)}
+            {["Connect TikTok live simulator", "Customize OBS overlay URLs", "Create event actions and timers", "Enable TTS and sound alerts", "Manage points economy", "Goals and redemption store", "Review song requests", "Admin locked control center"].map((item) => <div key={item} className="feature-row"><Check className="h-4 w-4 text-red-400" />{item}</div>)}
           </div>
         </Panel>
         <Panel title="Quick template launcher">
@@ -406,6 +464,55 @@ function Dashboard({ templates, events, viewers, settings, simulate, selected, s
 
 function Metric({ icon: Icon, label, value, tone }: { icon: typeof Activity; label: string; value: string; tone: string }) {
   return <div className={`metric metric-${tone}`}><Icon className="h-7 w-7" /><span>{label}</span><strong>{value}</strong></div>;
+}
+
+function StudioPage({ settings, templates, actions, events, viewers, goals, rewards, simulate, selected, setSelected }: AppStateProps) {
+  const activeTemplate = templates.find((template) => template.id === selected) ?? templates[0];
+  const enabledActions = actions.filter((rule) => rule.enabled).length;
+  const enabledRewards = rewards.filter((reward) => reward.enabled).length;
+
+  return (
+    <main className="page-wrap">
+      <PageTitle title="Creepfinity Studio" eyebrow="Studio / Live control">
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => simulate("Gift")}><Gift className="h-4 w-4" /> Fire gift</Button>
+          <Button variant="steel" onClick={() => simulate("Command")}><Bot className="h-4 w-4" /> Fire command</Button>
+        </div>
+      </PageTitle>
+      <div className="grid gap-5 xl:grid-cols-[1fr_430px]">
+        <div className="grid gap-5">
+          <div className="grid gap-5 md:grid-cols-4">
+            <Panel title="Live status"><Metric icon={Radio} label="Room" value="Online" tone="red" /></Panel>
+            <Panel title="Actions"><Metric icon={Zap} label="Enabled" value={String(enabledActions)} tone="violet" /></Panel>
+            <Panel title="Rewards"><Metric icon={ShoppingBag} label="Available" value={String(enabledRewards)} tone="gold" /></Panel>
+            <Panel title="Users"><Metric icon={User} label="Tracked" value={String(viewers.length)} tone="red" /></Panel>
+          </div>
+          <Panel title="Event router" subtitle="Tikfinity-style live event matrix. Test any signal and watch it enter the activity feed.">
+            <div className="event-button-grid">
+              {eventTypes.map((type) => <Button key={type} variant={type === "Gift" ? "primary" : "steel"} onClick={() => simulate(type)}>{type}</Button>)}
+            </div>
+          </Panel>
+          <Panel title="Automation pipeline" subtitle="Enabled rules are matched against gifts, likes, follows, commands and timers.">
+            <div className="module-grid">
+              {actions.map((rule) => <div key={rule.id} className="module-card"><div><strong>{rule.name}</strong><span>{rule.trigger} → {rule.target}</span></div><b>{rule.enabled ? "Active" : "Off"}</b></div>)}
+            </div>
+          </Panel>
+        </div>
+        <div className="space-y-5">
+          <Panel title="Current OBS widget" subtitle={shellUrl(activeTemplate.id)}>
+            <OverlayVisual template={activeTemplate} burst={events.length} />
+            <div className="mt-4 grid gap-2">
+              <SelectInput value={selected} onChange={(event) => setSelected(event.target.value)}>{templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</SelectInput>
+              <Button variant="steel" onClick={() => navigator.clipboard?.writeText(shellUrl(activeTemplate.id))}><Copy className="h-4 w-4" /> Copy browser source</Button>
+            </div>
+          </Panel>
+          <Panel title="Live feed" subtitle={`${settings.tiktokName} simulator activity.`}>
+            <EventTable events={events.slice(0, 5)} />
+          </Panel>
+        </div>
+      </div>
+    </main>
+  );
 }
 
 function SetupPage({ settings, setSettings, savePing }: AppStateProps) {
@@ -492,18 +599,25 @@ function TemplateCard({ template, active, onPick, onCopy }: { template: Template
   );
 }
 
-function ActionsPage({ actions, setActions, simulate, events }: AppStateProps) {
+function ActionsPage({ actions, setActions, templates, simulate, events }: AppStateProps) {
   const [name, setName] = useState("New horror burst");
-  const add = () => setActions([...actions, { id: Date.now(), name, trigger: "Manual", target: "Gift Cannon", enabled: true }]);
+  const [trigger, setTrigger] = useState("Gift");
+  const [target, setTarget] = useState("Gift Cannon");
+  const add = () => setActions([...actions, { id: Date.now(), name, trigger, target, enabled: true }]);
   return (
     <main className="page-wrap"><PageTitle title="Actions & Events" eyebrow="Actions / Automation"><Button onClick={add}><Zap className="h-4 w-4" /> Create action</Button></PageTitle>
       <div className="grid gap-5 xl:grid-cols-[1fr_420px]">
         <Panel title="Action rules" subtitle="Deliver overlay, sound and scene reactions from live triggers.">
-          <div className="mb-4 grid gap-3 md:grid-cols-[1fr_180px]"><TextInput value={name} onChange={(event) => setName(event.target.value)} /><Button onClick={add}>Add rule</Button></div>
-          <table className="cz-table"><thead><tr><th>Enabled</th><th>Name</th><th>Trigger</th><th>Target</th><th>Test</th></tr></thead><tbody>{actions.map((rule) => <tr key={rule.id}><td><input type="checkbox" checked={rule.enabled} onChange={(event) => setActions(actions.map((item) => item.id === rule.id ? { ...item, enabled: event.target.checked } : item))} /></td><td>{rule.name}</td><td>{rule.trigger}</td><td>{rule.target}</td><td><button onClick={() => simulate(rule.trigger)}>Run</button></td></tr>)}</tbody></table>
+          <div className="mb-4 grid gap-3 md:grid-cols-[1fr_150px_180px_140px]">
+            <TextInput value={name} onChange={(event) => setName(event.target.value)} />
+            <SelectInput value={trigger} onChange={(event) => setTrigger(event.target.value)}>{eventTypes.map((type) => <option key={type}>{type}</option>)}</SelectInput>
+            <SelectInput value={target} onChange={(event) => setTarget(event.target.value)}>{templates.map((template) => <option key={template.id}>{template.name}</option>)}</SelectInput>
+            <Button onClick={add}>Add rule</Button>
+          </div>
+          <div className="table-scroll"><table className="cz-table"><thead><tr><th>Enabled</th><th>Name</th><th>Trigger</th><th>Target</th><th>Test</th></tr></thead><tbody>{actions.map((rule) => <tr key={rule.id}><td><input type="checkbox" checked={rule.enabled} onChange={(event) => setActions(actions.map((item) => item.id === rule.id ? { ...item, enabled: event.target.checked } : item))} /></td><td>{rule.name}</td><td>{rule.trigger}</td><td>{rule.target}</td><td><button onClick={() => simulate(rule.trigger)}>Run</button></td></tr>)}</tbody></table></div>
         </Panel>
         <Panel title="Event simulator" subtitle="Fire test signals without connecting a live account.">
-          <div className="grid gap-2">{["Gift", "Like", "Share", "Follow", "Subscribe", "Command", "Song", "Points"].map((type) => <Button key={type} variant="steel" onClick={() => simulate(type)}>{type}</Button>)}</div>
+          <div className="event-button-grid">{eventTypes.map((type) => <Button key={type} variant="steel" onClick={() => simulate(type)}>{type}</Button>)}</div>
           <div className="mt-5"><EventTable events={events.slice(0, 6)} /></div>
         </Panel>
       </div>
@@ -516,13 +630,27 @@ function SoundsPage({ settings, setSettings, simulate }: AppStateProps) {
   return <main className="page-wrap"><PageTitle title="Sound Alerts" eyebrow="Sounds / Alerts" /><div className="grid gap-5 xl:grid-cols-2"><Panel title="Alert library" subtitle="Built-in sound slots ready for action rules."><div className="sound-grid">{sounds.map((sound) => <button key={sound} onClick={() => simulate("Sound")}><Volume2 className="h-5 w-5" /><span>{sound}</span><small>Click to test</small></button>)}</div></Panel><Panel title="Queue settings"><div className="grid gap-4"><div className="toggle-line"><span>Sound alerts enabled</span><input type="checkbox" checked={settings.soundAlerts} onChange={(event) => setSettings({ ...settings, soundAlerts: event.target.checked })} /></div><Field label="Maximum queue length"><TextInput type="number" value={settings.queueLimit} onChange={(event) => setSettings({ ...settings, queueLimit: Number(event.target.value) })} /></Field><Field label="Master volume"><input className="cz-range" type="range" min="0" max="100" value={settings.volume} onChange={(event) => setSettings({ ...settings, volume: Number(event.target.value) })} /></Field><Button onClick={() => simulate("Sound")}>Test queue</Button></div></Panel></div></main>;
 }
 
-function ChatPage({ settings, setSettings, simulate }: AppStateProps) {
-  const commands = ["!help", "!points", "!send", "!spin", "!song", "!rank", "!profile"];
-  return <main className="page-wrap"><PageTitle title="Chat Commands" eyebrow="Chat / Commands" /><div className="grid gap-5 xl:grid-cols-2"><Panel title="Default commands" subtitle="Every command is editable in the production profile."><div className="space-y-3">{commands.map((command) => <div key={command} className="command-row"><strong>{command}</strong><TextInput defaultValue={command.replace("!", "")} /><Button variant="steel" onClick={() => simulate("Command")}>Test</Button></div>)}</div></Panel><Panel title="Custom commands"><div className="toggle-line"><span>Moderator-only custom commands</span><input type="checkbox" checked={settings.modOnlyCommands} onChange={(event) => setSettings({ ...settings, modOnlyCommands: event.target.checked })} /></div><div className="mt-5 grid gap-3"><TextInput placeholder="Command name" /><TextInput placeholder="Response text shown on overlay" /><Button onClick={() => simulate("Command")}>Save custom command</Button></div></Panel></div></main>;
+function ChatPage({ settings, setSettings, commands, setCommands, simulate }: AppStateProps) {
+  const [command, setCommand] = useState("!scare");
+  const [response, setResponse] = useState("A scare has been triggered.");
+  const add = () => setCommands([...commands, { id: Date.now(), command, response, cost: 100, modOnly: settings.modOnlyCommands, enabled: true }]);
+  return <main className="page-wrap"><PageTitle title="Chat Commands" eyebrow="Chat / Commands"><Button onClick={add}><MessageSquare className="h-4 w-4" /> Add command</Button></PageTitle><div className="grid gap-5 xl:grid-cols-[1fr_420px]"><Panel title="Command center" subtitle="Tikfinity-style command editor with cost, permissions and responses."><div className="space-y-3">{commands.map((item) => <div key={item.id} className="command-row command-row-wide"><input type="checkbox" checked={item.enabled} onChange={(event) => setCommands(commands.map((entry) => entry.id === item.id ? { ...entry, enabled: event.target.checked } : entry))} /><strong>{item.command}</strong><TextInput value={item.response} onChange={(event) => setCommands(commands.map((entry) => entry.id === item.id ? { ...entry, response: event.target.value } : entry))} /><span>{item.cost} souls</span><Button variant="steel" onClick={() => simulate("Command")}>Test</Button></div>)}</div></Panel><Panel title="Create custom command"><div className="toggle-line"><span>Moderator-only custom commands</span><input type="checkbox" checked={settings.modOnlyCommands} onChange={(event) => setSettings({ ...settings, modOnlyCommands: event.target.checked })} /></div><div className="mt-5 grid gap-3"><Field label="Command"><TextInput value={command} onChange={(event) => setCommand(event.target.value)} /></Field><Field label="Response text"><TextInput value={response} onChange={(event) => setResponse(event.target.value)} /></Field><Button onClick={add}>Save custom command</Button></div></Panel></div></main>;
 }
 
 function PointsPage({ viewers, events, settings }: AppStateProps) {
   return <main className="page-wrap"><PageTitle title="User & Points" eyebrow="Points / Economy" /><div className="grid gap-5 xl:grid-cols-[420px_1fr]"><Panel title="Leaderboard" subtitle={`Balances use ${settings.pointsName}.`}><ViewerTable viewers={viewers} /></Panel><Panel title="Transactions"><EventTable events={events} /></Panel></div></main>;
+}
+
+function GoalsPage({ goals, setGoals, simulate }: AppStateProps) {
+  const advance = (goal: Goal) => setGoals(goals.map((item) => item.id === goal.id ? { ...item, current: Math.min(item.target, item.current + Math.ceil(item.target * 0.08)) } : item));
+  return <main className="page-wrap"><PageTitle title="Live Goals" eyebrow="Goals / Progress"><Button onClick={() => simulate("Goal")}><Target className="h-4 w-4" /> Test goal event</Button></PageTitle><Panel title="Goal widgets" subtitle="Build gift, like, follow and points goals that can be shown in OBS."><div className="goal-grid">{goals.map((goal) => { const pct = Math.min(100, Math.round((goal.current / goal.target) * 100)); return <div key={goal.id} className="goal-card"><div className="flex items-start justify-between gap-3"><div><h3>{goal.name}</h3><p>{goal.type} goal · {goal.reward}</p></div><span>{pct}%</span></div><div className="progress-track"><i style={{ width: `${pct}%` }} /></div><div className="flex flex-wrap gap-2"><Button variant="steel" onClick={() => advance(goal)}>Add progress</Button><Button variant="ghost" onClick={() => setGoals(goals.map((item) => item.id === goal.id ? { ...item, enabled: !item.enabled } : item))}>{goal.enabled ? "Live" : "Paused"}</Button></div></div>; })}</div></Panel></main>;
+}
+
+function StorePage({ rewards, setRewards, simulate, settings }: AppStateProps) {
+  const [name, setName] = useState("Haunted flash");
+  const [cost, setCost] = useState(200);
+  const add = () => setRewards([...rewards, { id: Date.now(), name, cost, action: "Trigger selected overlay", enabled: true }]);
+  return <main className="page-wrap"><PageTitle title="Redemption Store" eyebrow="Store / Viewer rewards"><Button onClick={add}><ShoppingBag className="h-4 w-4" /> Add reward</Button></PageTitle><div className="grid gap-5 xl:grid-cols-[1fr_390px]"><Panel title="Viewer rewards" subtitle={`Rewards spend ${settings.pointsName} and fire automation actions.`}><div className="reward-grid">{rewards.map((reward) => <div key={reward.id} className="reward-card"><div><h3>{reward.name}</h3><p>{reward.action}</p><strong>{reward.cost.toLocaleString()} {settings.pointsName}</strong></div><div className="flex gap-2"><Button variant="steel" onClick={() => simulate("Points")}>Redeem</Button><Button variant="ghost" onClick={() => setRewards(rewards.map((item) => item.id === reward.id ? { ...item, enabled: !item.enabled } : item))}>{reward.enabled ? "Live" : "Off"}</Button></div></div>)}</div></Panel><Panel title="Create reward"><div className="grid gap-3"><Field label="Reward name"><TextInput value={name} onChange={(event) => setName(event.target.value)} /></Field><Field label="Cost"><TextInput type="number" value={cost} onChange={(event) => setCost(Number(event.target.value))} /></Field><Button onClick={add}>Save reward</Button></div></Panel></div></main>;
 }
 
 function SongPage({ songs, setSongs, simulate }: AppStateProps) {
@@ -630,6 +758,12 @@ type AppStateProps = {
   setActions: (next: ActionRule[]) => void;
   songs: SongRequest[];
   setSongs: (next: SongRequest[]) => void;
+  commands: CommandItem[];
+  setCommands: (next: CommandItem[]) => void;
+  goals: Goal[];
+  setGoals: (next: Goal[]) => void;
+  rewards: Reward[];
+  setRewards: (next: Reward[]) => void;
   simulate: (type: string) => void;
   savePing: () => void;
 };
@@ -662,6 +796,9 @@ function AppRouter() {
   const [viewers, setViewers] = useLocalStorage("cz.viewers", defaultViewers);
   const [actions, setActions] = useLocalStorage("cz.actions", defaultActions);
   const [songs, setSongs] = useLocalStorage("cz.songs", defaultSongs);
+  const [commands, setCommands] = useLocalStorage("cz.commands", defaultCommands);
+  const [goals, setGoals] = useLocalStorage("cz.goals", defaultGoals);
+  const [rewards, setRewards] = useLocalStorage("cz.rewards", defaultRewards);
   const [selected, setSelected] = useLocalStorage("cz.selected", "coin-jar");
   const [adminAuthed, setAdminAuthed] = useLocalStorage("cz.admin.auth", false);
 
@@ -686,12 +823,15 @@ function AppRouter() {
     localStorage.removeItem("cz.viewers");
     localStorage.removeItem("cz.actions");
     localStorage.removeItem("cz.songs");
+    localStorage.removeItem("cz.commands");
+    localStorage.removeItem("cz.goals");
+    localStorage.removeItem("cz.rewards");
     localStorage.removeItem("cz.selected");
     localStorage.removeItem("cz.admin.auth");
     window.location.reload();
   };
 
-  const state = useMemo(() => ({ settings, setSettings, templates, setTemplates, selected, setSelected, events, setEvents, viewers, setViewers, actions, setActions, songs, setSongs, simulate, savePing }), [settings, templates, selected, events, viewers, actions, songs]);
+  const state = useMemo(() => ({ settings, setSettings, templates, setTemplates, selected, setSelected, events, setEvents, viewers, setViewers, actions, setActions, songs, setSongs, commands, setCommands, goals, setGoals, rewards, setRewards, simulate, savePing }), [settings, templates, selected, events, viewers, actions, songs, commands, goals, rewards]);
 
   if (location.startsWith("/overlay/")) {
     return <OverlayOnly templates={templates} events={events} />;
@@ -705,6 +845,7 @@ function AppRouter() {
         <div className="min-h-0 flex-1 overflow-y-auto">
           <Switch>
             <Route path="/" component={() => <Dashboard {...state} />} />
+            <Route path="/studio" component={() => <StudioPage {...state} />} />
             <Route path="/setup" component={() => <SetupPage {...state} />} />
             <Route path="/overlays" component={() => <OverlaysPage {...state} />} />
             <Route path="/actions" component={() => <ActionsPage {...state} />} />
@@ -713,6 +854,8 @@ function AppRouter() {
             <Route path="/points" component={() => <PointsPage {...state} />} />
             <Route path="/song" component={() => <SongPage {...state} />} />
             <Route path="/tts" component={() => <TtsPage {...state} />} />
+            <Route path="/goals" component={() => <GoalsPage {...state} />} />
+            <Route path="/store" component={() => <StorePage {...state} />} />
             <Route path="/templates" component={() => <TemplatesPage {...state} />} />
             <Route path="/admin" component={() => <AdminPage {...state} adminAuthed={adminAuthed} setAdminAuthed={setAdminAuthed} resetDemo={resetDemo} />} />
             <Route component={NotFoundPage} />

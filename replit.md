@@ -28,9 +28,10 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 
 - **Artifact**: `artifacts/creepyzone-stream-tool`
 - **Preview path**: `/`
-- **Purpose**: Dark horror-themed control room for live stream overlay templates, setup, actions/events, sound alerts, chat commands, points, song requests, text-to-speech, and a protected admin panel.
-- **Persistence**: Frontend-only localStorage profile for settings, templates, actions, users, event history, and song queue.
+- **Purpose**: Dark horror-themed Tikfinity Studio-style control room for live stream overlay templates, setup, event routing, actions/automation, sound alerts, chat commands, points, goals, redemption store, song requests, text-to-speech, and a protected admin panel.
+- **Persistence**: Frontend-only localStorage profile for settings, templates, actions, users, commands, goals, rewards, event history, and song queue.
 - **Overlay browser-source links**: `/overlay/<template-id>` renders a standalone transparent overlay view for copied OBS-style URLs.
 - **Admin panel**: `/admin` uses a localStorage login gate with the owner credentials requested by the user.
+- **Studio modules**: `/studio` provides the main live control desk, `/goals` manages progress goals, and `/store` manages viewer point redemptions.
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
